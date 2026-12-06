@@ -75,8 +75,8 @@ if [ "$ENABLE_KSU" -eq 1 ]; then
     echo "==========================================="
     echo " [*] Initializing KernelSU (ReSukiSU) Setup"
     echo "==========================================="
-    echo "[*] Pinning ReSukiSU to known-good commit 74668639 (matches working device kernel)..."
-    curl -LSs "https://raw.githubusercontent.com/ReSukiSU/ReSukiSU/74668639/kernel/setup.sh" | bash -s 74668639
+    echo "[*] Pinning ReSukiSU to latest pre-release v4.2.0-rc3 (requires SUSFS no_su/umounted_for_zygote_next backport)..."
+    curl -LSs "https://raw.githubusercontent.com/ReSukiSU/ReSukiSU/v4.2.0-rc3/kernel/setup.sh" | bash -s v4.2.0-rc3
     echo "[+] KernelSU setup finished."
 fi
 
