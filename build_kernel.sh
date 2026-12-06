@@ -77,6 +77,24 @@ if [ "$ENABLE_KSU" -eq 1 ]; then
     echo "==========================================="
     echo "[*] Pinning ReSukiSU to latest pre-release v4.2.0-rc3 (requires SUSFS no_su/umounted_for_zygote_next backport)..."
     curl -LSs "https://raw.githubusercontent.com/ReSukiSU/ReSukiSU/v4.2.0-rc3/kernel/setup.sh" | bash -s v4.2.0-rc3
+
+    echo "[*] Patching ReSukiSU sucompat.c: ksu_handle_faccessat/ksu_handle_stat must use raw user-pointer signature on kernels < 6.1.0 (CONFIG_KSU_SUSFS incorrectly selected the 6.1+ struct-filename overload, causing a kernel-vs-userspace pointer type mismatch and panic in ksu_handle_stat on this 4.19 tree)"
+    SUCOMPAT_C=$(find . -path '*/feature/sucompat.c' -print -quit)
+    if [ -z "$SUCOMPAT_C" ]; then
+        echo "[!] ERROR: could not locate sucompat.c after ReSukiSU setup, aborting" >&2
+        exit 1
+    fi
+    # Only patch the #ifdef CONFIG_KSU_SUSFS line that immediately precedes the
+    # struct-filename overload of ksu_handle_faccessat / ksu_handle_stat -- do NOT
+    # touch other CONFIG_KSU_SUSFS blocks in this file (e.g. execveat_sucompat),
+    # which gate unrelated SUSFS-specific behavior, not pointer-signature choice.
+    sed -i -E '/^#ifdef CONFIG_KSU_SUSFS$/{N;s/^#ifdef CONFIG_KSU_SUSFS\nint ksu_handle_faccessat\(int \*dfd, struct filename/#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0)\nint ksu_handle_faccessat(int *dfd, struct filename/}' "$SUCOMPAT_C"
+    sed -i -E '/^#ifdef CONFIG_KSU_SUSFS$/{N;s/^#ifdef CONFIG_KSU_SUSFS\nint ksu_handle_stat\(int \*dfd, struct filename/#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0)\nint ksu_handle_stat(int *dfd, struct filename/}' "$SUCOMPAT_C"
+    if ! grep -q 'int ksu_handle_faccessat(int \*dfd, const char __user \*\*filename_user' "$SUCOMPAT_C" || ! grep -q 'int ksu_handle_stat(int \*dfd, const char __user \*\*filename_user' "$SUCOMPAT_C"; then
+        echo "[!] ERROR: sucompat.c patch verification failed (expected raw-pointer overloads not found), aborting" >&2
+        exit 1
+    fi
+    echo "[*] sucompat.c patched OK: $SUCOMPAT_C"
     echo "[+] KernelSU setup finished."
 fi
 
