@@ -235,7 +235,33 @@ bool susfs_is_inode_sus_path(struct inode *inode)
 int susfs_get_data_path(struct path *path) {
 	return kern_path("/data", LOOKUP_FOLLOW, path);
 }
+
+/*
+ * Stub/no-op: ReSukiSU main HEAD's dispatch.c calls this for
+ * CMD_SUSFS_SET_SUS_PATH_UID_FILTER. This kernel tree's SUSFS base (v2.2.0)
+ * never implemented per-UID filtering for sus_path, so this is intentionally
+ * inert -- *user_info is never touched -- the command compiles and is
+ * accepted but has zero effect.
+ */
+void susfs_set_sus_path_uid_filter(void __user **user_info) {
+	SUSFS_LOGI("CMD_SUSFS_SET_SUS_PATH_UID_FILTER -> stub no-op, not implemented in this kernel tree\n");
+}
 #endif // #ifdef CONFIG_KSU_SUSFS_SUS_PATH
+
+/*
+ * Stub/no-op: ReSukiSU main HEAD's dispatch.c calls this for
+ * CMD_SUSFS_SET_PRIORITY_UID_FILTER, gated by CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER
+ * (declared in ReSukiSU's own kernel/Kconfig, pulled in at build time via the
+ * "source drivers/kernelsu/Kconfig" line its setup.sh adds; default y). This
+ * tree's SUSFS base never implemented priority/ioprio UID filtering, so this
+ * is intentionally inert -- *user_info is never touched -- the command
+ * compiles and is accepted but has zero effect.
+ */
+#ifdef CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER
+void susfs_set_priority_uid_filter(void __user **user_info) {
+	SUSFS_LOGI("CMD_SUSFS_SET_PRIORITY_UID_FILTER -> stub no-op, not implemented in this kernel tree\n");
+}
+#endif // #ifdef CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER
 
 /* sus_mount */
 #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT

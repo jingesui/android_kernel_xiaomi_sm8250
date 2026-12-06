@@ -188,6 +188,12 @@ struct st_susfs_version {
 #ifdef CONFIG_KSU_SUSFS_SUS_PATH
 void susfs_add_sus_path(void __user **user_info);
 void susfs_add_sus_path_loop(void __user **user_info);
+void susfs_set_sus_path_uid_filter(void __user **user_info);
+#endif
+
+/* priority_uid_filter (stub, Kconfig symbol comes from ReSukiSU's own kernel/Kconfig) */
+#ifdef CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER
+void susfs_set_priority_uid_filter(void __user **user_info);
 #endif
 
 /* sus_mount */
