@@ -23,7 +23,6 @@ jobs:
           - alioth
         ksu:
           - true
-          - false
 
     steps:
       - name: Checkout Repository

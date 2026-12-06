@@ -382,6 +382,16 @@ build_target() {
 
         echo "[+] ${OS_TYPE} artifacts collected in: ${DEST_DIR}"
         ls -lh "${DEST_DIR}"
+
+        local KSU_TAG="NoKSU"
+        if [ "$ENABLE_KSU" -eq 1 ]; then
+            KSU_TAG="KSU"
+        fi
+        local ZIP_NAME="APTKernel_${DEVICE_NAME}_${OS_TYPE}_${KSU_TAG}.zip"
+        echo "[*] Packaging ${ZIP_NAME}..."
+        rm -f "${KERNEL_DIR}/${ZIP_NAME}"
+        (cd "${DEST_DIR}" && zip -r "${KERNEL_DIR}/${ZIP_NAME}" .)
+        echo "[+] Packaged: ${KERNEL_DIR}/${ZIP_NAME}"
     else
         echo "[-] $OS_TYPE Build Failed. Kernel Image not found."
         exit 1
