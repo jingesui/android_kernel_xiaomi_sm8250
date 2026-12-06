@@ -95,6 +95,24 @@ if [ "$ENABLE_KSU" -eq 1 ]; then
         exit 1
     fi
     echo "[*] sucompat.c patched OK: $SUCOMPAT_C"
+    SUCOMPAT_H=$(find . -path '*/feature/sucompat.h' -print -quit)
+    if [ -z "$SUCOMPAT_H" ]; then
+        echo "[!] ERROR: could not locate sucompat.h after ReSukiSU setup, aborting" >&2
+        exit 1
+    fi
+    echo "[*] Patching ReSukiSU sucompat.h: must declare matching raw user-pointer prototypes for ksu_handle_faccessat/ksu_handle_stat on kernels < 6.1.0 (header guard was #ifdef CONFIG_KSU_SUSFS, out of sync with the version-based guard just applied in sucompat.c)"
+    # Ensure LINUX_VERSION_CODE / KERNEL_VERSION are always available to this header,
+    # regardless of include order in whichever .c file pulls it in.
+    sed -i '/#include "compat\/kernel_compat.h"/a #include <linux/version.h>' "$SUCOMPAT_H"
+    # Only touch the single #ifdef CONFIG_KSU_SUSFS guard that precedes the
+    # struct-filename overload of ksu_handle_faccessat -- same scoping rule as
+    # the sucompat.c patch above.
+    sed -i -E '/^#ifdef CONFIG_KSU_SUSFS$/{N;s/^#ifdef CONFIG_KSU_SUSFS\nint ksu_handle_faccessat\(int \*dfd, struct filename/#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0)\nint ksu_handle_faccessat(int *dfd, struct filename/}' "$SUCOMPAT_H"
+    if ! grep -q '#include <linux/version.h>' "$SUCOMPAT_H" || ! grep -q '^#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0)$' "$SUCOMPAT_H"; then
+        echo "[!] ERROR: sucompat.h patch verification failed (expected version include or version guard not found), aborting" >&2
+        exit 1
+    fi
+    echo "[*] sucompat.h patched OK: $SUCOMPAT_H"
     echo "[+] KernelSU setup finished."
 fi
 
