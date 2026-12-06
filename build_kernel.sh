@@ -75,8 +75,8 @@ if [ "$ENABLE_KSU" -eq 1 ]; then
     echo "==========================================="
     echo " [*] Initializing KernelSU (ReSukiSU) Setup"
     echo "==========================================="
-    echo "[*] Pinning ReSukiSU to latest pre-release v4.2.0-rc3 (requires SUSFS no_su/umounted_for_zygote_next backport)..."
-    curl -LSs "https://raw.githubusercontent.com/ReSukiSU/ReSukiSU/v4.2.0-rc3/kernel/setup.sh" | bash -s v4.2.0-rc3
+    echo "[*] Pinning ReSukiSU to main HEAD 8b98ae9133db451b18069e162fd888742f7d2dd3 (post-v4.2.0-rc3, latest dev snapshot; sucompat.c/.h guard verified unchanged vs rc3)..."
+    curl -LSs "https://raw.githubusercontent.com/ReSukiSU/ReSukiSU/8b98ae9133db451b18069e162fd888742f7d2dd3/kernel/setup.sh" | bash -s 8b98ae9133db451b18069e162fd888742f7d2dd3
 
     echo "[*] Patching ReSukiSU sucompat.c: ksu_handle_faccessat/ksu_handle_stat must use raw user-pointer signature on kernels < 6.1.0 (CONFIG_KSU_SUSFS incorrectly selected the 6.1+ struct-filename overload, causing a kernel-vs-userspace pointer type mismatch and panic in ksu_handle_stat on this 4.19 tree)"
     SUCOMPAT_C=$(find . -path '*/feature/sucompat.c' -print -quit)
