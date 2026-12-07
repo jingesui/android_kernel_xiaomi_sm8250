@@ -246,6 +246,16 @@ int susfs_get_data_path(struct path *path) {
 void susfs_set_sus_path_uid_filter(void __user **user_info) {
 	SUSFS_LOGI("CMD_SUSFS_SET_SUS_PATH_UID_FILTER -> stub no-op, not implemented in this kernel tree\n");
 }
+
+/*
+ * Stub/no-op: ReSukiSU main HEAD's throne_tracker.c calls this after every
+ * manager/allowlist tracking pass to refresh a per-UID bitmap used by the
+ * sus_path UID filter. This tree's SUSFS base never implemented that
+ * filter's app-string parsing, so this is intentionally inert.
+ */
+void susfs_parse_sus_path_app_strings(void) {
+	SUSFS_LOGI("stub no-op, sus_path UID filter app-string parsing not implemented in this kernel tree\n");
+}
 #endif // #ifdef CONFIG_KSU_SUSFS_SUS_PATH
 
 /*
@@ -261,7 +271,32 @@ void susfs_set_sus_path_uid_filter(void __user **user_info) {
 void susfs_set_priority_uid_filter(void __user **user_info) {
 	SUSFS_LOGI("CMD_SUSFS_SET_PRIORITY_UID_FILTER -> stub no-op, not implemented in this kernel tree\n");
 }
+
+/*
+ * Stub/no-op: ReSukiSU main HEAD's throne_tracker.c calls this after every
+ * manager/allowlist tracking pass to refresh a per-UID bitmap used by the
+ * priority/ioprio UID filter. This tree's SUSFS base never implemented that
+ * filter's app-string parsing, so this is intentionally inert.
+ */
+void susfs_parse_priority_app_strings(void) {
+	SUSFS_LOGI("stub no-op, priority UID filter app-string parsing not implemented in this kernel tree\n");
+}
 #endif // #ifdef CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER
+
+#ifdef CONFIG_KSU_SUSFS
+/*
+ * Stub/no-op: ReSukiSU main HEAD's sepolicy.c (SELinux policy load path)
+ * calls this for every (source_type, target_type, class, avd) rule it
+ * processes, to additionally track a "sus" AVD-allowed state per type
+ * triple. The caller discards the return value (it's a side-effect hook,
+ * not used to alter the rule being loaded), so returning the original
+ * avd_allowed value unchanged is a safe, fully inert no-op -- this tree's
+ * SUSFS base has no AVD/SELinux-side sus-type tracking to port.
+ */
+int susfs_add_sus_avd_allowed_by_type(u32 s_type, u32 t_type, u32 c_type, u32 orig_avd_allowed) {
+	return orig_avd_allowed;
+}
+#endif // #ifdef CONFIG_KSU_SUSFS
 
 /* sus_mount */
 #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT

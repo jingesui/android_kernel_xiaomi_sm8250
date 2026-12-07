@@ -189,11 +189,18 @@ struct st_susfs_version {
 void susfs_add_sus_path(void __user **user_info);
 void susfs_add_sus_path_loop(void __user **user_info);
 void susfs_set_sus_path_uid_filter(void __user **user_info);
+void susfs_parse_sus_path_app_strings(void);
 #endif
 
 /* priority_uid_filter (stub, Kconfig symbol comes from ReSukiSU's own kernel/Kconfig) */
 #ifdef CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER
 void susfs_set_priority_uid_filter(void __user **user_info);
+void susfs_parse_priority_app_strings(void);
+#endif
+
+/* sus AVD-allowed tracking (stub), called from ReSukiSU's own selinux/sepolicy.c */
+#ifdef CONFIG_KSU_SUSFS
+int susfs_add_sus_avd_allowed_by_type(u32 s_type, u32 t_type, u32 c_type, u32 orig_avd_allowed);
 #endif
 
 /* sus_mount */
